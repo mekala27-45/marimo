@@ -31,11 +31,14 @@ def format_value(
     try:
         if isinstance(formatter, str):
             # Handle numeric formatting specially to preserve signs and separators
-            if isinstance(value, (int, float)):
-                # Keep integers as integers for 'd' format specifier
-                if isinstance(value, int) and "d" in formatter:
+            if isinstance(value, int):
+                # Casting to float first would turn "{:,}" into "1,234.0"
+                # and break "{:x}"; only fall back for float-only specs.
+                try:
                     return formatter.format(value)
-                # Convert to float for float formatting
+                except ValueError:
+                    return formatter.format(float(value))
+            if isinstance(value, float):
                 return formatter.format(float(value))
             return formatter.format(value)
         if callable(formatter):
